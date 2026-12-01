@@ -48,32 +48,24 @@ jobs:
           files: '*.vsix'
           generate_release_notes: true
 
-  publish-marketplace:
-    needs: build-and-package
-    if: startsWith(github.ref, 'refs/tags/v') && secrets.VSCE_PAT != ''
-    runs-on: ubuntu-latest
-    steps:
-      - name: Download VSIX artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: vsix-package
-
       - name: Publish to VS Code Marketplace
+        if: startsWith(github.ref, 'refs/tags/v')
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
-        run: npx @vscode/vsce publish --packagePath *.vsix -p "$VSCE_PAT"
-
-  publish-openvsx:
-    needs: build-and-package
-    if: startsWith(github.ref, 'refs/tags/v') && secrets.OVSX_PAT != ''
-    runs-on: ubuntu-latest
-    steps:
-      - name: Download VSIX artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: vsix-package
+        run: |
+          if [ -n "$VSCE_PAT" ]; then
+            npx @vscode/vsce publish --packagePath *.vsix -p "$VSCE_PAT"
+          else
+            echo "VSCE_PAT secret not set; skipping VS Code Marketplace publish."
+          fi
 
       - name: Publish to Open VSX
+        if: startsWith(github.ref, 'refs/tags/v')
         env:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
-        run: npx ovsx publish *.vsix -p "$OVSX_PAT"
+        run: |
+          if [ -n "$OVSX_PAT" ]; then
+            npx --yes ovsx publish *.vsix -p "$OVSX_PAT"
+          else
+            echo "OVSX_PAT secret not set; skipping Open VSX publish."
+          fi
