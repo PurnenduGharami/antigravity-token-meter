@@ -1,0 +1,9 @@
+**
+!dist/extension.js
+!media/icon.png
+!media/icon-sidebar.svg
+!package.json
+!README.md
+!LICENSE
+!CHANGELOG.md
+launch-video/**

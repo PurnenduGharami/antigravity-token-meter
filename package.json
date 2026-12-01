@@ -1,0 +1,249 @@
+{
+  "name": "antigravity-token-meter",
+  "displayName": "Antigravity Token Meter",
+  "description": "Read-only local LLM token usage meter, quota reset tracker, 365-day heatmap, spike inspector, and sidebar view for Antigravity IDE (0 agent tokens, 0 network requests).",
+  "version": "1.1.1",
+  "publisher": "purnendugharami",
+  "license": "MIT",
+  "author": {
+    "name": "Purnendu Gharami"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/PurnenduGharami/antigravity-token-meter.git"
+  },
+  "homepage": "https://github.com/PurnenduGharami/antigravity-token-meter#readme",
+  "bugs": {
+    "url": "https://github.com/PurnenduGharami/antigravity-token-meter/issues"
+  },
+  "qna": "https://github.com/PurnenduGharami/antigravity-token-meter/issues",
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#0f172a",
+    "theme": "dark"
+  },
+  "extensionKind": [
+    "ui",
+    "workspace"
+  ],
+  "keywords": [
+    "antigravity",
+    "tokens",
+    "token-meter",
+    "context-window",
+    "quota",
+    "llm",
+    "analytics",
+    "privacy",
+    "local"
+  ],
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "scripts": {
+    "build": "node esbuild.config.mjs --production",
+    "build:dev": "node esbuild.config.mjs",
+    "watch": "node esbuild.config.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src test esbuild.config.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "vscode:prepublish": "npm run build",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.0",
+    "@types/vscode": "1.90.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.16.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "antigravityTokenMeter",
+          "title": "Antigravity Token Meter",
+          "icon": "media/icon-sidebar.svg"
+        }
+      ]
+    },
+    "views": {
+      "antigravityTokenMeter": [
+        {
+          "type": "webview",
+          "id": "antigravityTokenMeter.sidebarView",
+          "name": "Live Meter"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "antigravityTokenMeter.openDashboard",
+        "title": "Antigravity Token Meter: Open Dashboard"
+      },
+      {
+        "command": "antigravityTokenMeter.refresh",
+        "title": "Antigravity Token Meter: Refresh Now"
+      },
+      {
+        "command": "antigravityTokenMeter.cycleStatusBarMode",
+        "title": "Antigravity Token Meter: Cycle Status Bar Mode"
+      },
+      {
+        "command": "antigravityTokenMeter.exportData",
+        "title": "Antigravity Token Meter: Export Usage Data"
+      },
+      {
+        "command": "antigravityTokenMeter.togglePrivacyMode",
+        "title": "Antigravity Token Meter: Toggle Privacy / Screenshot Mode"
+      },
+      {
+        "command": "antigravityTokenMeter.markQuotaReset",
+        "title": "Antigravity Token Meter: Mark Quota Reset Now"
+      },
+      {
+        "command": "antigravityTokenMeter.configureQuotaReset",
+        "title": "Antigravity Token Meter: Configure Quota Reset Window"
+      },
+      {
+        "command": "antigravityTokenMeter.openSettings",
+        "title": "Antigravity Token Meter: Open Extension Settings"
+      }
+    ],
+    "configuration": {
+      "title": "Antigravity Token Meter",
+      "properties": {
+        "antigravityTokenMeter.statusBarMode": {
+          "type": "string",
+          "enum": [
+            "active",
+            "today",
+            "sinceReset",
+            "last7Days",
+            "both"
+          ],
+          "default": "active",
+          "description": "Controls which token usage metrics are shown in the status bar."
+        },
+        "antigravityTokenMeter.pollIntervalMs": {
+          "type": "number",
+          "default": 3000,
+          "minimum": 1000,
+          "description": "Polling interval in milliseconds when the IDE window is focused."
+        },
+        "antigravityTokenMeter.brainPaths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Additional Antigravity brain directories to scan (supports ~ expansion for WSL, Remote-SSH, or custom HOME paths)."
+        },
+        "antigravityTokenMeter.contextWarningThreshold": {
+          "type": "number",
+          "default": 100000,
+          "minimum": 1000,
+          "description": "Context window token count at which the status bar switches to warning color and optionally nudges /compact."
+        },
+        "antigravityTokenMeter.contextCriticalThreshold": {
+          "type": "number",
+          "default": 200000,
+          "minimum": 1000,
+          "description": "Context window token count at which the status bar switches to critical error color."
+        },
+        "antigravityTokenMeter.enableCompactNudge": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show a non-intrusive toast suggesting /compact or a new chat when active context crosses warning or critical thresholds."
+        },
+        "antigravityTokenMeter.prioritizeWorkspaceChat": {
+          "type": "boolean",
+          "default": true,
+          "description": "Prioritize the most recent conversation matching the current IDE workspace in the status bar and Active Chat KPI."
+        },
+        "antigravityTokenMeter.spikeThresholdTokens": {
+          "type": "number",
+          "default": 15000,
+          "minimum": 1000,
+          "description": "Single-turn context growth delta (in tokens) above which a step is flagged as a context spike."
+        },
+        "antigravityTokenMeter.quotaResetSchedule": {
+          "type": "string",
+          "enum": [
+            "auto5h",
+            "customCycle",
+            "daily",
+            "weekly",
+            "manual",
+            "rolling5h"
+          ],
+          "default": "auto5h",
+          "description": "Quota reset window schedule used for 'Since Reset' usage tracking (auto 5-hour session detection, synced custom countdown cycle, daily reset time, weekly reset, manual marker, or rolling 5h window)."
+        },
+        "antigravityTokenMeter.quotaResetHour": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 23,
+          "description": "Local hour of day (0-23) for daily or weekly quota resets."
+        },
+        "antigravityTokenMeter.quotaResetMinute": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 59,
+          "description": "Local minute of hour (0-59) for daily or weekly quota resets."
+        },
+        "antigravityTokenMeter.quotaResetWeekday": {
+          "type": "number",
+          "default": 1,
+          "minimum": 0,
+          "maximum": 6,
+          "description": "Day of week (0 = Sunday .. 6 = Saturday) for weekly quota resets."
+        },
+        "antigravityTokenMeter.quotaCycleHours": {
+          "type": "number",
+          "default": 5,
+          "minimum": 1,
+          "maximum": 720,
+          "description": "Cycle length in hours (e.g. 5 for 5h block, 24 for 1d, 168 for 7d) used by Sync Countdown mode."
+        },
+        "antigravityTokenMeter.dailySoftCapTokens": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "description": "Optional daily new-token soft cap (0 disables the cap progress bar and warning)."
+        },
+        "antigravityTokenMeter.resetCycleSoftCapTokens": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "description": "Optional reset-cycle new-token soft cap (0 disables the cap progress bar and warning)."
+        },
+        "antigravityTokenMeter.showCostEstimates": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show local API-equivalent cost and prompt-cache savings estimates (zero network requests)."
+        },
+        "antigravityTokenMeter.modelPricing": {
+          "type": "object",
+          "default": {},
+          "description": "Optional per-model pricing overrides in USD per 1M tokens: { \"model-prefix\": { \"inputPer1M\": 1.25, \"cacheReadPer1M\": 0.31, \"outputPer1M\": 10 } }."
+        }
+      }
+    }
+  }
+}
