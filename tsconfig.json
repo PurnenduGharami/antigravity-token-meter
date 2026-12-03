@@ -16,5 +16,6 @@
     "esModuleInterop": true,
     "resolveJsonModule": true
   },
-  "include": ["src", "test"]
+  "include": ["src", "surfaces", "test"],
+  "exclude": ["surfaces/mcp/appBridge.ts", "surfaces/web/webBridge.ts"]
 }

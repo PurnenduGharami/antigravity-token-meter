@@ -40,6 +40,12 @@ jobs:
       - name: Production esbuild bundle
         run: npm run build
 
+      - name: Verify CLI & MCP Plugin bundles
+        shell: bash
+        run: |
+          node dist/cli.cjs --version
+          test -f plugin/bin/mcp-server.cjs
+
       - name: Verify VSIX file list has zero node_modules
         shell: bash
         run: |

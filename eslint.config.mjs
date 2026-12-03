@@ -3,15 +3,15 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['dist/**', 'out/**', 'node_modules/**', 'coverage/**', '*.vsix']
+    ignores: ['dist/**', 'out/**', 'node_modules/**', 'coverage/**', '*.vsix', 'plugin/bin/**']
   },
   js.configs.recommended,
   ...tseslint.configs.recommended.map((cfg) => ({
     ...cfg,
-    files: ['src/**/*.ts', 'test/**/*.ts']
+    files: ['src/**/*.ts', 'surfaces/**/*.ts', 'test/**/*.ts']
   })),
   {
-    files: ['src/**/*.ts', 'test/**/*.ts'],
+    files: ['src/**/*.ts', 'surfaces/**/*.ts', 'test/**/*.ts'],
     rules: {
       '@typescript-eslint/no-unused-vars': [
         'error',
@@ -25,7 +25,7 @@ export default tseslint.config(
     }
   },
   {
-    files: ['esbuild.config.mjs'],
+    files: ['esbuild.config.mjs', 'scripts/**/*.mjs'],
     languageOptions: {
       globals: {
         process: 'readonly',

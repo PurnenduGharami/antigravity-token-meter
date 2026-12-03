@@ -35,17 +35,27 @@ jobs:
       - name: Package VSIX
         run: npx @vscode/vsce package
 
-      - name: Upload VSIX artifact
+      - name: Package Antigravity App Plugin archive
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME:-dev}"
+          (cd plugin && zip -r "../antigravity-token-meter-plugin-${TAG}.zip" .)
+
+      - name: Upload VSIX & Plugin artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: vsix-package
-          path: '*.vsix'
+          name: release-packages
+          path: |
+            *.vsix
+            antigravity-token-meter-plugin-*.zip
 
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: '*.vsix'
+          files: |
+            *.vsix
+            antigravity-token-meter-plugin-*.zip
           generate_release_notes: true
 
       - name: Publish to VS Code Marketplace

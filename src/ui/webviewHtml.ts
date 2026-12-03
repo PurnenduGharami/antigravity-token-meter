@@ -1,35 +1,54 @@
-export function getDashboardHtml(nonce: string): string {
+export type DashboardHostMode = 'vscode' | 'mcp-app' | 'web';
+
+export interface DashboardHtmlOptions {
+  hostMode?: DashboardHostMode;
+  bridgeScript?: string;
+}
+
+export function getDashboardHtml(nonce: string, options: DashboardHtmlOptions = {}): string {
+  const hostMode: DashboardHostMode = options.hostMode ?? 'vscode';
+  const csp =
+    hostMode === 'web'
+      ? `default-src 'none'; connect-src 'self'; style-src 'unsafe-inline'; script-src 'nonce-${nonce}';`
+      : `default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-${nonce}';`;
+  const safeBridgeScript = options.bridgeScript
+    ? options.bridgeScript.replace(/<\/script/gi, '<\\/script')
+    : '';
+  const bridgeScriptTag = safeBridgeScript
+    ? `<script nonce="${nonce}">\n${safeBridgeScript}\n</script>\n`
+    : '';
+
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-${nonce}';" />
+<meta http-equiv="Content-Security-Policy" content="${csp}" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Antigravity Token Meter</title>
 <style>
   :root {
-    --bg: var(--vscode-editor-background, #111215);
-    --surface: var(--vscode-sideBar-background, #18191e);
-    --surface-elevated: var(--vscode-editorWidget-background, #1f2128);
-    --surface-hover: var(--vscode-list-hoverBackground, #23252d);
-    --border: var(--vscode-panel-border, rgba(128, 128, 128, 0.25));
+    --bg: var(--vscode-editor-background, var(--color-background-primary, #111215));
+    --surface: var(--vscode-sideBar-background, var(--color-background-secondary, #18191e));
+    --surface-elevated: var(--vscode-editorWidget-background, var(--color-background-tertiary, #1f2128));
+    --surface-hover: var(--vscode-list-hoverBackground, var(--color-background-tertiary, #23252d));
+    --border: var(--vscode-panel-border, var(--color-border-primary, rgba(128, 128, 128, 0.25)));
     --contrast-border: var(--vscode-contrastBorder, transparent);
-    --fg: var(--vscode-foreground, #e5e7eb);
-    --muted: var(--vscode-descriptionForeground, #9ca3af);
+    --fg: var(--vscode-foreground, var(--color-text-primary, #e5e7eb));
+    --muted: var(--vscode-descriptionForeground, var(--color-text-secondary, #9ca3af));
     --btn-bg: var(--vscode-button-background, #2563eb);
     --btn-fg: var(--vscode-button-foreground, #ffffff);
-    --btn-sec-bg: var(--vscode-button-secondaryBackground, #2a2d37);
-    --btn-sec-fg: var(--vscode-button-secondaryForeground, #e5e7eb);
-    --input-bg: var(--vscode-input-background, #1e2028);
-    --input-fg: var(--vscode-input-foreground, #e5e7eb);
-    --input-border: var(--vscode-input-border, rgba(128, 128, 128, 0.35));
-    --accent-in: var(--vscode-charts-blue, #38bdf8);
+    --btn-sec-bg: var(--vscode-button-secondaryBackground, var(--color-background-tertiary, #2a2d37));
+    --btn-sec-fg: var(--vscode-button-secondaryForeground, var(--color-text-primary, #e5e7eb));
+    --input-bg: var(--vscode-input-background, var(--color-background-primary, #1e2028));
+    --input-fg: var(--vscode-input-foreground, var(--color-text-primary, #e5e7eb));
+    --input-border: var(--vscode-input-border, var(--color-border-primary, rgba(128, 128, 128, 0.35)));
+    --accent-in: var(--vscode-charts-blue, var(--color-text-info, #38bdf8));
     --accent-out: var(--vscode-charts-purple, #a855f7);
-    --accent-cache: var(--vscode-charts-green, #22c55e);
-    --accent-warn: var(--vscode-charts-orange, var(--vscode-editorWarning-foreground, #f59e0b));
-    --accent-crit: var(--vscode-charts-red, var(--vscode-editorError-foreground, #ef4444));
+    --accent-cache: var(--vscode-charts-green, var(--color-text-success, #22c55e));
+    --accent-warn: var(--vscode-charts-orange, var(--vscode-editorWarning-foreground, var(--color-text-warning, #f59e0b)));
+    --accent-crit: var(--vscode-charts-red, var(--vscode-editorError-foreground, var(--color-text-danger, #ef4444)));
     --badge-bg: var(--vscode-badge-background, rgba(56, 189, 248, 0.14));
-    --badge-fg: var(--vscode-badge-foreground, #38bdf8);
+    --badge-fg: var(--vscode-badge-foreground, var(--color-text-info, #38bdf8));
   }
   * { box-sizing: border-box; }
   body {
@@ -37,9 +56,13 @@ export function getDashboardHtml(nonce: string): string {
     padding: 16px 22px 36px;
     background: var(--bg);
     color: var(--fg);
-    font-family: var(--vscode-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+    font-family: var(--vscode-font-family, var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif));
     font-size: 13px;
     line-height: 1.45;
+  }
+  body[data-host="mcp-app"] .vscode-only,
+  body[data-host="web"] .vscode-only {
+    display: none !important;
   }
   .header {
     display: flex;
@@ -295,6 +318,20 @@ export function getDashboardHtml(nonce: string): string {
     font-size: 12px;
   }
   .privacy-banner.visible { display: flex; }
+  .host-toast {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--accent-in);
+    background: var(--surface-elevated);
+    color: var(--fg);
+    margin-bottom: 12px;
+    font-size: 12px;
+  }
+  .host-toast.visible { display: flex; }
   .onboarding-card {
     display: none;
     background: var(--surface);
@@ -585,7 +622,7 @@ export function getDashboardHtml(nonce: string): string {
   }
 </style>
 </head>
-<body>
+<body data-host="${hostMode}">
   <div class="header">
     <div class="title-wrap">
       <h1>Antigravity Token Meter</h1>
@@ -599,7 +636,7 @@ export function getDashboardHtml(nonce: string): string {
       <button class="primary" id="btn-refresh">Refresh</button>
 
       <div class="options-menu" id="options-menu" role="menu">
-        <div class="menu-section">
+        <div class="menu-section vscode-only">
           <div class="menu-label">Status Bar Display</div>
           <div class="controls" style="gap: 4px;">
             <button data-mode="active" id="mode-active">Active</button>
@@ -616,7 +653,7 @@ export function getDashboardHtml(nonce: string): string {
             <button id="btn-export-csv">Export CSV</button>
           </div>
         </div>
-        <div class="menu-section">
+        <div class="menu-section vscode-only">
           <div class="menu-label">Preferences</div>
           <div class="controls">
             <button id="btn-menu-pricing">Edit Model Pricing...</button>
@@ -722,11 +759,13 @@ export function getDashboardHtml(nonce: string): string {
     <button id="btn-privacy-off">Disable</button>
   </div>
 
+  <div class="host-toast" id="host-toast" role="status" aria-live="polite"></div>
+
   <div class="onboarding-card" id="onboarding-card">
     <h2 class="panel-title" style="margin-bottom: 6px;">No Local Transcript Logs Found Yet</h2>
     <div class="subtitle" id="onboarding-paths" style="margin-bottom: 10px;"></div>
     <div class="controls">
-      <button class="primary" id="btn-open-settings">Configure Brain Paths</button>
+      <button class="primary vscode-only" id="btn-open-settings">Configure Brain Paths</button>
       <button id="btn-rescan-empty">Scan Again</button>
     </div>
   </div>
@@ -896,7 +935,7 @@ export function getDashboardHtml(nonce: string): string {
       <div class="stat-box" style="display: flex; flex-direction: column; justify-content: space-between;">
         <div class="subtitle">Offline API-equivalent rates ($/1M tok). Customize overrides in settings.</div>
         <div style="margin-top: 6px;">
-          <button id="btn-edit-rates">Edit Rates</button>
+          <button class="vscode-only" id="btn-edit-rates">Edit Rates</button>
         </div>
       </div>
     </div>
@@ -983,9 +1022,25 @@ export function getDashboardHtml(nonce: string): string {
     </div>
   </section>
 
-<script nonce="${nonce}">
+${bridgeScriptTag}<script nonce="${nonce}">
 (function () {
-  const vscode = acquireVsCodeApi();
+  const hostBridge =
+    typeof window.__ATM_BRIDGE__ === 'object' && window.__ATM_BRIDGE__
+      ? window.__ATM_BRIDGE__
+      : acquireVsCodeApi();
+  const vscode = hostBridge;
+  let hostToastTimer = null;
+
+  function showHostNotice(text) {
+    const el = document.getElementById('host-toast');
+    if (!el) return;
+    el.textContent = text;
+    el.classList.add('visible');
+    if (hostToastTimer) clearTimeout(hostToastTimer);
+    hostToastTimer = setTimeout(() => {
+      el.classList.remove('visible');
+    }, 5000);
+  }
   let currentSnapshot = null;
   let currentDetail = null;
   let activeTab = 'overview';
@@ -2088,8 +2143,7 @@ export function getDashboardHtml(nonce: string): string {
     if (currentSnapshot) renderActivityChart(currentSnapshot);
   });
 
-  window.addEventListener('message', (event) => {
-    const msg = event.data;
+  function handleHostMessage(msg) {
     if (!msg || typeof msg !== 'object') return;
     if (msg.type === 'snapshot') {
       currentSnapshot = msg.snapshot;
@@ -2122,8 +2176,18 @@ export function getDashboardHtml(nonce: string): string {
     } else if (msg.type === 'privacyState') {
       privacyMode = Boolean(msg.enabled);
       render();
+    } else if (msg.type === 'hostNotice' && typeof msg.message === 'string') {
+      showHostNotice(msg.message);
     }
+  }
+
+  window.addEventListener('message', (event) => {
+    handleHostMessage(event.data);
   });
+
+  if (typeof hostBridge.onMessage === 'function') {
+    hostBridge.onMessage(handleHostMessage);
+  }
 
   vscode.postMessage({ type: 'ready' });
 })();

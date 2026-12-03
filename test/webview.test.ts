@@ -21,4 +21,25 @@ describe('Dashboard webview markup & logic guards', () => {
       'if (!shouldOpen && (!inspectedConversationId || !incoming || incoming.summary.id !== inspectedConversationId))'
     );
   });
+
+  it('supports mcp-app and web host modes with safe bridge injection', () => {
+    const mcpHtml = getDashboardHtml('nonce-mcp', {
+      hostMode: 'mcp-app',
+      bridgeScript: 'window.__ATM_BRIDGE__ = { postMessage: function () {} };</script><bad>'
+    });
+    expect(mcpHtml).toContain('<body data-host="mcp-app">');
+    expect(mcpHtml).toContain(
+      "content=\"default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-nonce-mcp';\""
+    );
+    expect(mcpHtml).toContain('<\\/script><bad>');
+
+    const webHtml = getDashboardHtml('nonce-web', {
+      hostMode: 'web',
+      bridgeScript: 'window.__ATM_BRIDGE__ = { postMessage: function () {} };'
+    });
+    expect(webHtml).toContain('<body data-host="web">');
+    expect(webHtml).toContain(
+      "content=\"default-src 'none'; connect-src 'self'; style-src 'unsafe-inline'; script-src 'nonce-nonce-web';\""
+    );
+  });
 });

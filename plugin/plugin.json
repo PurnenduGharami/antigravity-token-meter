@@ -1,0 +1,21 @@
+{
+  "name": "antigravity-token-meter",
+  "displayName": "Antigravity Token Meter",
+  "version": "1.2.0",
+  "description": "Read-only local LLM token meter, context gauge, quota reset tracker, spike inspector, and 365-day heatmap directly inside Antigravity (0 agent tokens via sidebar/side pane, 0 network requests).",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "Purnendu Gharami",
+    "url": "https://github.com/PurnenduGharami"
+  },
+  "homepage": "https://github.com/PurnenduGharami/antigravity-token-meter#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/PurnenduGharami/antigravity-token-meter"
+  },
+  "suggestedPrompts": [
+    "Open Token Meter and summarize my token usage since the last quota reset",
+    "Check my active chat context window health and burn rate",
+    "Show my top token-consuming models and prompt cache savings this week"
+  ]
+}

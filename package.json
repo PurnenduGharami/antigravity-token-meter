@@ -2,7 +2,7 @@
   "name": "antigravity-token-meter",
   "displayName": "Antigravity Token Meter",
   "description": "Read-only local LLM token usage meter, quota reset tracker, 365-day heatmap, spike inspector, and sidebar view for Antigravity IDE (0 agent tokens, 0 network requests).",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "publisher": "purnendugharami",
   "license": "MIT",
   "author": {
@@ -48,19 +48,28 @@
     "onStartupFinished"
   ],
   "main": "./dist/extension.js",
+  "bin": {
+    "antigravity-token-meter": "./dist/cli.cjs"
+  },
   "scripts": {
     "build": "node esbuild.config.mjs --production",
     "build:dev": "node esbuild.config.mjs",
     "watch": "node esbuild.config.mjs --watch",
-    "typecheck": "tsc --noEmit",
-    "lint": "eslint src test esbuild.config.mjs",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.browser.json --noEmit",
+    "lint": "eslint src surfaces test scripts esbuild.config.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
+    "cli": "node dist/cli.cjs",
+    "web": "node dist/cli.cjs --serve",
+    "plugin:install": "node scripts/install-plugin.mjs",
+    "plugin:uninstall": "node scripts/install-plugin.mjs --uninstall",
     "vscode:prepublish": "npm run build",
     "package": "vsce package"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@modelcontextprotocol/ext-apps": "^1.7.5",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@types/node": "^22.20.0",
     "@types/vscode": "1.90.0",
     "@vscode/vsce": "^4.1.1",
@@ -68,7 +77,8 @@
     "eslint": "^10.16.0",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.74.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "zod": "^3.25.76"
   },
   "contributes": {
     "viewsContainers": {

@@ -2,6 +2,15 @@
 
 All notable changes to **Antigravity Token Meter** are documented in this file.
 
+## [1.2.0] - 2026-12-03
+
+### Added
+- **Antigravity App Plugin (MCP App):** Native MCP App (`surfaces/mcp/server.ts`, `surfaces/mcp/appBridge.ts`, `plugin/`) rendering the full 4-tab dashboard inside Antigravity's left sidebar (`Token Meter`), side pane `+` menu (`Token Meter`) with **0 agent tokens**, and via chat (`open_token_meter`), plus `npm run plugin:install` / `plugin:uninstall` scripts.
+- **Terminal CLI (`antigravity-token-meter`):** Instant terminal summary (`surfaces/cli/cli.ts`, `surfaces/cli/formatter.ts`) with `--period`, `--watch`, `--inspect <active|id>`, `--json`, `--csv [conversations|daily|models]`, `--privacy`, `--reset-now`, and `--brain-path` (**0 agent tokens, 0 IDE, 0 network**).
+- **Standalone Local Web Dashboard (`--serve`):** Full interactive browser dashboard (`surfaces/web/server.ts`, `surfaces/web/webBridge.ts`) bound strictly to `127.0.0.1` with Host/Origin validation and per-session `X-ATM-Token` CSRF protection (**0 agent tokens, 0 IDE**).
+- **Shared Multi-Host Dashboard & Runtime:** Updated `src/ui/webviewHtml.ts` to support `vscode`, `mcp-app`, and `web` host modes while preserving strict CSP (`default-src 'none'`) and zero network calls in `src/`. Added `surfaces/shared/runtime.ts` for shared standalone scanning, quota config persistence, and exports.
+- **Expanded Tests & Release Artifacts:** Added `test/cli.test.ts`, `test/webServer.test.ts`, `test/mcpServer.test.ts`, extended `test/compliance.test.ts` and `test/webview.test.ts`, and updated `.github/workflows/release.yml` to publish the Antigravity App plugin `.zip` alongside the `.vsix`.
+
 ## [1.1.1] - 2026-12-01
 
 ### Changed & Fixed
